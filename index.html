@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rutinas de Gimnasio</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f7f7f7; color: #1D1D1D; }
+    h1 { text-align: center; color: #E63946; }
+    form { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    label { display: block; margin-top: 10px; }
+    button { margin-top: 10px; padding: 6px 12px; border: none; border-radius: 5px; background: #E63946; color: white; cursor: pointer; font-weight: bold; }
+    button:hover { background: #b52a34; }
+    details { margin: 10px 0; background: #fff; border-radius: 8px; padding: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    summary { cursor: pointer; font-weight: bold; font-size: 1.1em; color: #1D1D1D; }
+    ul { list-style: none; padding-left: 0; }
+    li { margin-bottom: 20px; }
+    iframe { display: block; margin-top: 5px; border-radius: 8px; border: 2px solid #ddd; }
+    .progreso { font-weight: bold; margin-top: 10px; }
+    .progress-bar-container { width: 100%; background: #eee; border-radius: 8px; height: 15px; margin-top: 5px; }
+    .progress-bar { height: 15px; border-radius: 8px; background: #E63946; width: 0%; transition: width 0.3s; }
+    .video-controls { margin-top: 5px; }
+    .timer { margin-top: 5px; font-size: 0.9em; color: #333; }
+    .timer span { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Generador de Rutinas de Gimnasio</h1>
+  <form id="routineForm">
+    <label>Peso (kg): <input type="number" id="peso" required></label>
+    <label>Sexo:
+      <select id="sexo" required>
+        <option value="masculino">Masculino</option>
+        <option value="femenino">Femenino</option>
+      </select>
+    </label>
+    <label>Objetivo:
+      <select id="objetivo" required>
+        <option value="masa">Aumento de masa muscular</option>
+        <option value="definicion">Definición / Pérdida de peso</option>
+      </select>
+    </label>
+    <label>Tiempo por sesión (min): <input type="number" id="tiempo" required></label>
+    <label>Días por semana:
+      <select id="dias" required>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select>
+    </label>
+    <button type="submit">Generar Rutina</button>
+  </form>
+
+  <div id="routineContainer"></div>
+
+  <script>
+    let timers = {};
+
+    function iniciarTemporizador(id, duracion) {
+      if (timers[id] && timers[id].interval) return;
+      let tiempoRestante = timers[id] ? timers[id].tiempo : duracion;
+      const display = document.querySelector(`#${id} .tiempo`);
+      timers[id] = { tiempo: tiempoRestante };
+      timers[id].interval = setInterval(() => {
+        if (timers[id].tiempo <= 0) {
+          clearInterval(timers[id].interval);
+          timers[id].interval = null;
+          display.textContent = "¡Descanso finalizado!";
+        } else {
+          timers[id].tiempo--;
+          let min = String(Math.floor(timers[id].tiempo / 60)).padStart(2, "0");
+          let sec = String(timers[id].tiempo % 60).padStart(2, "0");
+          display.textContent = min + ":" + sec;
+        }
+      }, 1000);
+    }
+
+    function pausarTemporizador(id) {
+      if (timers[id] && timers[id].interval) {
+        clearInterval(timers[id].interval);
+        timers[id].interval = null;
+      }
+    }
+
+    function reiniciarTemporizador(id, duracion) {
+      pausarTemporizador(id);
+      timers[id] = { tiempo: duracion };
+      document.querySelector(`#${id} .tiempo`).textContent = duracion/60 + ":00";
+    }
+
+    const videos = {
+      pecho: [
+        { nombre: "Press de banca", urls: ["https://www.youtube.com/embed/rT7DgCr-3pg", "https://www.youtube.com/embed/gRVjAtPip0Y"] },
+        { nombre: "Aperturas con mancuernas", urls: ["https://www.youtube.com/embed/eozdVDA78K0", "https://www.youtube.com/embed/X1TuhAn6C-g"] }
+      ],
+      espalda: [
+        { nombre: "Dominadas", urls: ["https://www.youtube.com/embed/pNCCmS9ckw4", "https://www.youtube.com/embed/eGo4IYlbE5g"] },
+        { nombre: "Remo con barra", urls: ["https://www.youtube.com/embed/6TSP1TRMUzs", "https://www.youtube.com/embed/vT2GjY_Umpw"] }
+      ],
+      piernas: [
+        { nombre: "Sentadillas", urls: ["https://www.youtube.com/embed/YaXPRqUwItQ", "https://www.youtube.com/embed/ultWZbUMPL8"] },
+        { nombre: "Peso muerto", urls: ["https://www.youtube.com/embed/op9kVnSso6Q", "https://www.youtube.com/embed/ytGaGIn3SjE"] }
+      ],
+      gluteos: [
+        { nombre: "Hip thrust", urls: ["https://www.youtube.com/embed/M6yZg3y6qu4", "https://www.youtube.com/embed/LM8XHLYJoYs"] },
+        { nombre: "Puente de glúteo", urls: ["https://www.youtube.com/embed/9qo48CYN06w", "https://www.youtube.com/embed/1fW7L9sI6zE"] }
+      ],
+      hombros: [
+        { nombre: "Press militar", urls: ["https://www.youtube.com/embed/2yjwXTZQDDI", "https://www.youtube.com/embed/qEwKCR5JCog"] },
+        { nombre: "Elevaciones laterales", urls: ["https://www.youtube.com/embed/3VcKaXpzqRo", "https://www.youtube.com/embed/dhRzYpHHXlA"] }
+      ],
+      biceps: [
+        { nombre: "Curl con barra", urls: ["https://www.youtube.com/embed/kwG2ipFRgfo", "https://www.youtube.com/embed/ykJmrZ5v0Oo"] },
+        { nombre: "Curl martillo", urls: ["https://www.youtube.com/embed/zC3nLlEvin4", "https://www.youtube.com/embed/6TSP1TRMUzs"] }
+      ],
+      triceps: [
+        { nombre: "Fondos en paralelas", urls: ["https://www.youtube.com/embed/6kALZikXxLc", "https://www.youtube.com/embed/IODxDxX7oi4"] },
+        { nombre: "Extensión con cuerda", urls: ["https://www.youtube.com/embed/vB5OHsJ3EME", "https://www.youtube.com/embed/vcBig73ojpE"] }
+      ],
+      core: [
+        { nombre: "Plancha", urls: ["https://www.youtube.com/embed/pSHjTRCQxIw", "https://www.youtube.com/embed/asdlZJDmquE"] },
+        { nombre: "Crunch abdominal", urls: ["https://www.youtube.com/embed/Xyd_fa5zoEU", "https://www.youtube.com/embed/MKmrqcoCZ-M"] }
+      ]
+    };
+
+    function generarSplit(dias, sexo) {
+      if (sexo === "masculino") {
+        if (dias == 3) {
+          return { "Día 1 (Push)": ["pecho", "hombros", "triceps"], "Día 2 (Pull)": ["espalda", "biceps"], "Día 3 (Pierna/Core)": ["piernas", "core"] };
+        } else if (dias == 4) {
+          return { "Día 1 (Torso)": ["pecho", "espalda", "biceps", "triceps"], "Día 2 (Pierna)": ["piernas", "core"], "Día 3 (Torso)": ["hombros", "pecho", "espalda"], "Día 4 (Pierna)": ["piernas", "core"] };
+        } else if (dias == 5) {
+          return { "Lunes (Pecho+Triceps)": ["pecho", "triceps"], "Martes (Espalda+Biceps)": ["espalda", "biceps"], "Miércoles (Piernas+Core)": ["piernas", "core"], "Jueves (Hombros+Triceps)": ["hombros", "triceps"], "Viernes (Pecho+Biceps)": ["pecho", "biceps"] };
+        } else {
+          return { "Lunes (Pecho+Triceps)": ["pecho", "triceps"], "Martes (Espalda+Biceps)": ["espalda", "biceps"], "Miércoles (Piernas+Core)": ["piernas", "core"], "Jueves (Hombros+Triceps)": ["hombros", "triceps"], "Viernes (Pecho+Biceps)": ["pecho", "biceps"], "Sábado (Piernas+Core)": ["piernas", "core"] };
+        }
+      } else {
+        if (dias == 3) {
+          return { "Día 1 (Piernas+Glúteos)": ["piernas", "gluteos"], "Día 2 (Espalda+Brazos)": ["espalda", "biceps", "triceps"], "Día 3 (Piernas+Core)": ["piernas", "gluteos", "core"] };
+        } else if (dias == 4) {
+          return { "Día 1 (Piernas+Glúteos)": ["piernas", "gluteos"], "Día 2 (Espalda+Biceps)": ["espalda", "biceps"], "Día 3 (Piernas+Core)": ["piernas", "gluteos", "core"], "Día 4 (Pecho+Hombros+Triceps)": ["pecho", "hombros", "triceps"] };
+        } else if (dias == 5) {
+          return { "Lunes (Piernas+Glúteos)": ["piernas", "gluteos"], "Martes (Espalda+Biceps)": ["espalda", "biceps"], "Miércoles (Piernas+Core)": ["piernas", "gluteos", "core"], "Jueves (Pecho+Hombros)": ["pecho", "hombros"], "Viernes (Piernas+Glúteos)": ["piernas", "gluteos"] };
+        } else {
+          return { "Lunes (Piernas+Glúteos)": ["piernas", "gluteos"], "Martes (Espalda+Biceps)": ["espalda", "biceps"], "Miércoles (Piernas+Core)": ["piernas", "gluteos", "core"], "Jueves (Pecho+Hombros+Triceps)": ["pecho", "hombros", "triceps"], "Viernes (Piernas+Glúteos)": ["piernas", "gluteos"], "Sábado (Piernas+Core)": ["piernas", "gluteos", "core"] };
+        }
+      }
+    }
+
+    function guardarProgreso() {
+      localStorage.setItem("rutinaCheck", JSON.stringify(
+        Array.from(document.querySelectorAll("input[type=checkbox]")).map(c => c.checked)
+      ));
+      actualizarProgreso();
+    }
+
+    function cargarProgreso() {
+      const data = JSON.parse(localStorage.getItem("rutinaCheck") || "[]");
+      document.querySelectorAll("input[type=checkbox]").forEach((c, i) => c.checked = data[i] || false);
+      actualizarProgreso();
+    }
+
+    function actualizarProgreso() {
+      document.querySelectorAll(".dia").forEach(diaDiv => {
+        const checks = diaDiv.querySelectorAll("input[type=checkbox]");
+        const total = checks.length;
+        const done = Array.from(checks).filter(c => c.checked).length;
+        const porcentaje = total > 0 ? Math.round((done / total) * 100) : 0;
+        diaDiv.querySelector(".progreso").innerText = "Cumplimiento: " + porcentaje + "%";
+        diaDiv.querySelector(".progress-bar").style.width = porcentaje + "%";
+      });
+    }
+
+    function cambiarVideo(button, urls) {
+      const iframe = button.parentNode.querySelector("iframe");
+      let current = urls.indexOf(iframe.src);
+      if (current === -1) current = 0;
+      let next = (current + 1) % urls.length;
+      iframe.src = urls[next];
+    }
+
+    document.getElementById("routineForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const dias = document.getElementById("dias").value;
+      const objetivo = document.getElementById("objetivo").value;
+      const sexo = document.getElementById("sexo").value;
+      const split = generarSplit(dias, sexo);
+
+      let html = "";
+      for (let [dia, grupos] of Object.entries(split)) {
+        html += `<details class="dia"><summary>${dia}</summary><ul>`;
+        grupos.forEach(grupo => {
+          videos[grupo].forEach(ex => {
+            const series = objetivo === "masa" ? 4 : 3;
+            const duracion = objetivo === "masa" ? 90 : 45;
+            html += `<li><strong>${ex.nombre} (${series} series) - Descanso ${duracion}s</strong><br>`;
+            for (let s = 1; s <= series; s++) {
+              const timerId = ex.nombre.replace(/\s+/g, "") + "_serie" + s;
+              html += `<label><input type="checkbox" onchange="guardarProgreso()"> Serie ${s}</label>
+                       <div id="${timerId}" class="timer">
+                         Tiempo: <span class="tiempo">${duracion/60}:00</span>
+                         <button type="button" onclick="iniciarTemporizador('${timerId}', ${duracion})">▶</button>
+                         <button type="button" onclick="pausarTemporizador('${timerId}')">⏸</button>
+                         <button type="button" onclick="reiniciarTemporizador('${timerId}', ${duracion})">🔄</button>
+                       </div>`;
+            }
+            html += `<br><iframe width="300" height="170" src="${ex.urls[0]}" frameborder="0" allowfullscreen></iframe>`;
+            html += `<div class="video-controls"><button type="button" onclick='cambiarVideo(this, ${JSON.stringify(ex.urls)})'>Ver otro video</button></div></li>`;
+          });
+        });
+        html += `</ul><div class="progreso">Cumplimiento: 0%</div>
+                 <div class="progress-bar-container"><div class="progress-bar"></div></div></details>`;
+      }
+      document.getElementById("routineContainer").innerHTML = html;
+      cargarProgreso();
+    });
+
+    window.onload = () => cargarProgreso();
+  </script>
+</body>
+</html>
